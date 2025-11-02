@@ -1,0 +1,524 @@
+openapi: 3.0.1
+info:
+  title: 간단한 소셜 미디어 애플리케이션 API
+  description: |
+    사용자가 게시물을 생성, 조회, 업데이트, 삭제할 수 있고, 댓글을 추가하고, 게시물에 좋아요/취소할 수 있는 
+    기본적이면서도 기능적인 소셜 네트워킹 서비스 API입니다.
+  version: 1.0.0
+  contact:
+    name: Contoso 기술 리드
+servers:
+  - url: http://localhost:8080/api
+    description: 로컬 개발 서버
+
+paths:
+  /posts:
+    get:
+      summary: 모든 게시물 조회
+      description: 모든 최근 게시물을 조회합니다.
+      operationId: getPosts
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: 게시물 목록
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    post:
+      summary: 새 게시물 생성
+      description: 새 게시물을 생성합니다.
+      operationId: createPost
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+      responses:
+        '201':
+          description: 게시물이 성공적으로 생성됨
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{postId}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    
+    get:
+      summary: 특정 게시물 조회
+      description: ID로 특정 게시물을 조회합니다.
+      operationId: getPostById
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: 게시물 상세 정보
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    patch:
+      summary: 게시물 업데이트
+      description: 기존 게시물을 업데이트합니다.
+      operationId: updatePost
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+      responses:
+        '200':
+          description: 게시물이 성공적으로 업데이트됨
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    delete:
+      summary: 게시물 삭제
+      description: 게시물을 삭제합니다.
+      operationId: deletePost
+      tags:
+        - Posts
+      responses:
+        '204':
+          description: 게시물이 성공적으로 삭제됨
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{postId}/comments:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    
+    get:
+      summary: 게시물의 댓글 조회
+      description: 특정 게시물의 모든 댓글을 조회합니다.
+      operationId: getComments
+      tags:
+        - Comments
+      responses:
+        '200':
+          description: 댓글 목록
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    post:
+      summary: 댓글 생성
+      description: 게시물에 새 댓글을 생성합니다.
+      operationId: createComment
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: 댓글이 성공적으로 생성됨
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{postId}/comments/{commentId}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+      - $ref: '#/components/parameters/CommentId'
+    
+    get:
+      summary: 특정 댓글 조회
+      description: ID로 특정 댓글을 조회합니다.
+      operationId: getCommentById
+      tags:
+        - Comments
+      responses:
+        '200':
+          description: 댓글 상세 정보
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    patch:
+      summary: 댓글 업데이트
+      description: 기존 댓글을 업데이트합니다.
+      operationId: updateComment
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCommentRequest'
+      responses:
+        '200':
+          description: 댓글이 성공적으로 업데이트됨
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    delete:
+      summary: 댓글 삭제
+      description: 댓글을 삭제합니다.
+      operationId: deleteComment
+      tags:
+        - Comments
+      responses:
+        '204':
+          description: 댓글이 성공적으로 삭제됨
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /posts/{postId}/likes:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    
+    post:
+      summary: 게시물 좋아요
+      description: 게시물에 좋아요를 추가합니다.
+      operationId: likePost
+      tags:
+        - Likes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LikeRequest'
+      responses:
+        '201':
+          description: 좋아요가 성공적으로 추가됨
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    
+    delete:
+      summary: 게시물 좋아요 취소
+      description: 게시물의 좋아요를 취소합니다.
+      operationId: unlikePost
+      tags:
+        - Likes
+      parameters:
+        - name: username
+          in: query
+          required: true
+          description: 좋아요를 취소할 사용자명
+          schema:
+            type: string
+      responses:
+        '204':
+          description: 좋아요가 성공적으로 취소됨
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      description: 게시물의 고유 식별자
+      schema:
+        type: string
+    
+    CommentId:
+      name: commentId
+      in: path
+      required: true
+      description: 댓글의 고유 식별자
+      schema:
+        type: string
+
+  schemas:
+    Post:
+      type: object
+      required:
+        - id
+        - username
+        - content
+        - createdAt
+        - updatedAt
+        - likesCount
+        - commentsCount
+      properties:
+        id:
+          type: string
+          description: 게시물의 고유 식별자
+          example: "post-123"
+        username:
+          type: string
+          description: 게시물을 작성한 사용자명
+          example: "john_doe"
+        content:
+          type: string
+          description: 게시물의 내용
+          example: "오늘 정말 좋은 날이네요!"
+        createdAt:
+          type: string
+          format: date-time
+          description: 게시물 생성 시간
+          example: "2025-05-30T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: 게시물 마지막 업데이트 시간
+          example: "2025-05-30T11:00:00Z"
+        likesCount:
+          type: integer
+          description: 게시물의 좋아요 수
+          example: 42
+        commentsCount:
+          type: integer
+          description: 게시물의 댓글 수
+          example: 5
+
+    CreatePostRequest:
+      type: object
+      required:
+        - username
+        - content
+      properties:
+        username:
+          type: string
+          description: 게시물을 작성할 사용자명
+          example: "john_doe"
+        content:
+          type: string
+          description: 게시물의 내용
+          example: "오늘 정말 좋은 날이네요!"
+
+    UpdatePostRequest:
+      type: object
+      required:
+        - username
+        - content
+      properties:
+        username:
+          type: string
+          description: 게시물을 업데이트할 사용자명
+          example: "john_doe"
+        content:
+          type: string
+          description: 업데이트된 게시물 내용
+          example: "오늘 정말 멋진 날이네요!"
+
+    Comment:
+      type: object
+      required:
+        - id
+        - postId
+        - username
+        - content
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: 댓글의 고유 식별자
+          example: "comment-456"
+        postId:
+          type: string
+          description: 댓글이 속한 게시물의 ID
+          example: "post-123"
+        username:
+          type: string
+          description: 댓글을 작성한 사용자명
+          example: "jane_smith"
+        content:
+          type: string
+          description: 댓글의 내용
+          example: "완전 공감합니다!"
+        createdAt:
+          type: string
+          format: date-time
+          description: 댓글 생성 시간
+          example: "2025-05-30T10:45:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: 댓글 마지막 업데이트 시간
+          example: "2025-05-30T10:45:00Z"
+
+    CreateCommentRequest:
+      type: object
+      required:
+        - username
+        - content
+      properties:
+        username:
+          type: string
+          description: 댓글을 작성할 사용자명
+          example: "jane_smith"
+        content:
+          type: string
+          description: 댓글의 내용
+          example: "완전 공감합니다!"
+
+    UpdateCommentRequest:
+      type: object
+      required:
+        - username
+        - content
+      properties:
+        username:
+          type: string
+          description: 댓글을 업데이트할 사용자명
+          example: "jane_smith"
+        content:
+          type: string
+          description: 업데이트된 댓글 내용
+          example: "정말 공감합니다!"
+
+    Like:
+      type: object
+      required:
+        - postId
+        - username
+        - createdAt
+      properties:
+        postId:
+          type: string
+          description: 좋아요가 추가된 게시물의 ID
+          example: "post-123"
+        username:
+          type: string
+          description: 좋아요를 한 사용자명
+          example: "alice_wonder"
+        createdAt:
+          type: string
+          format: date-time
+          description: 좋아요 생성 시간
+          example: "2025-05-30T11:15:00Z"
+
+    LikeRequest:
+      type: object
+      required:
+        - username
+      properties:
+        username:
+          type: string
+          description: 좋아요를 할 사용자명
+          example: "alice_wonder"
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: 오류 메시지
+          example: "요청을 처리할 수 없습니다"
+        details:
+          type: string
+          description: 추가 오류 세부 정보
+          example: "필수 필드 'username'이 누락되었습니다"
+
+  responses:
+    BadRequest:
+      description: 잘못된 요청
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: "잘못된 요청"
+            details: "필수 필드가 누락되었습니다"
+    
+    NotFound:
+      description: 리소스를 찾을 수 없음
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: "리소스를 찾을 수 없습니다"
+            details: "지정된 ID의 게시물이 존재하지 않습니다"
+    
+    InternalServerError:
+      description: 내부 서버 오류
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: "내부 서버 오류"
+            details: "요청을 처리하는 중 오류가 발생했습니다"
+
+tags:
+  - name: Posts
+    description: 게시물 관리 작업
+  - name: Comments
+    description: 댓글 관리 작업
+  - name: Likes
+    description: 좋아요 시스템 작업
