@@ -1,0 +1,138 @@
+@page "/profile"
+@page "/profile/{UserId}"
+@using Contoso.BlazorApp.Client.Models
+@using Contoso.BlazorApp.Client.Services
+@using Contoso.BlazorApp.Client.Components.Common
+@using Contoso.BlazorApp.Client.Components.Post
+@using Contoso.BlazorApp.Client.Components.Modal
+@inject ApiService ApiService
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<Layout>
+    @if (string.IsNullOrEmpty(username))
+    {
+        <div class="flex flex-col items-center justify-center h-screen gap-4">
+            <p class="text-lg text-gray-700">Login is required.</p>
+            <button @onclick='@(() => Navigation.NavigateTo("/"))'
+                    class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700">
+                Go to Home
+            </button>
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center py-10 text-gray-500">
+            Loading profile information...
+        </div>
+    }
+    else
+    {
+        <div class="w-full max-w-2xl mx-auto">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-16 h-16 rounded-full bg-gray-200"></div>
+                <div>
+                    <div class="text-xl font-bold text-gray-900 dark:text-white">
+                        @username
+                    </div>
+                </div>
+            </div>
+            @if (isMyProfile)
+            {
+                <button class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 mb-6"
+                        @onclick="HandleLogout">
+                    Logout
+                </button>
+            }
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="text-red-500 text-center py-4">@error</div>
+            }
+            <div class="flex flex-col gap-4">
+                @if (userPosts.Count > 0)
+                {
+                    @foreach (var post in userPosts)
+                    {
+                        <PostCard Post="@post" />
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-10 text-gray-500">No posts yet.</div>
+                }
+            </div>
+            <FloatingActionButton OnClick="@TogglePostModal" />
+            <PostingModal IsOpen="@isPostModalOpen" OnClose="@TogglePostModal" OnPostCreated="@HandlePostCreated" />
+        </div>
+    }
+</Layout>
+
+@code {
+    [Parameter]
+    public string? UserId { get; set; }
+
+    private string username = string.Empty;
+    private bool isMyProfile = false;
+    private List<Post> userPosts = new();
+    private bool isLoading = true;
+    private string error = string.Empty;
+    private bool isPostModalOpen = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        username = UserId ?? AuthService.CurrentUser?.Username ?? string.Empty;
+        isMyProfile = AuthService.CurrentUser != null && username == AuthService.CurrentUser.Username;
+
+        if (string.IsNullOrEmpty(username))
+        {
+            isLoading = false;
+            return;
+        }
+
+        await FetchPosts();
+    }
+
+    private async Task FetchPosts()
+    {
+        try
+        {
+            isLoading = true;
+            error = string.Empty;
+            var allPosts = await ApiService.GetPostsAsync();
+            userPosts = allPosts
+                .Where(post => post.Username == username)
+                .OrderByDescending(post => post.CreatedAt)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            error = "Failed to load profile information.";
+            Console.Error.WriteLine($"Error loading profile: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleLogout()
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to logout?");
+        if (!confirmed) return;
+
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/");
+    }
+
+    private void TogglePostModal()
+    {
+        isPostModalOpen = !isPostModalOpen;
+    }
+
+    private Task HandlePostCreated(Post newPost)
+    {
+        userPosts.Insert(0, newPost);
+        return Task.CompletedTask;
+    }
+}

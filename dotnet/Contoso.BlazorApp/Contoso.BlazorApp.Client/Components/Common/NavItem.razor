@@ -1,0 +1,23 @@
+<a href="@Href" class="@GetCssClass()" aria-current="@(Active ? "page" : null)">
+    @ChildContent
+</a>
+
+@code {
+    [Parameter]
+    public string Href { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Active { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string GetCssClass()
+    {
+        var baseClass = "flex items-center justify-center w-10 h-10 rounded-full transition-colors";
+        var activeClass = Active 
+            ? "bg-blue-100 text-blue-600" 
+            : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800";
+        return $"{baseClass} {activeClass}";
+    }
+}
